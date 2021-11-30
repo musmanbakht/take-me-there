@@ -25,10 +25,10 @@ body { margin: 0; padding: 0; }
     map.on('load', () => {
         // Add an image to use as a custom marker
         map.loadImage(
-            'https://docs.mapbox.com/mapbox-gl-js/assets/custom_marker.png',
+            'https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281%2Fhotel.png?v=1638306325820',
             (error, image) => {
                 if (error) throw error;
-                map.addImage('custom-marker', image);
+                map.addImage('hotel', image);
                 // Add a GeoJSON source with 2 points
                 map.addSource('points', {
 
@@ -43,7 +43,7 @@ data: 'https://cdn.glitch.me/7f0a2986-ca75-4a50-ab04-7d1cd3790684%2Fmap.geojson?
                     'type': 'symbol',
                     'source': 'points',
                     'layout': {
-                        'icon-image': 'custom-marker',
+                        'icon-image': 'hotel',
                         // get the title name from the source's "title" property
                         'text-field': ['get', 'title'],
                         'text-font': [
