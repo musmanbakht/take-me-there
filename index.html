@@ -21,7 +21,6 @@ body { margin: 0; padding: 0; }
         center: [-96, 37.8],
         zoom: 2
     });
-
     map.on('load', () => {
         // Add an image to use as a custom marker
         map.loadImage(
@@ -57,6 +56,20 @@ data: 'https://cdn.glitch.me/7f0a2986-ca75-4a50-ab04-7d1cd3790684%2Fmap.geojson?
             }
         );
     });
+  
+  map.addControl(
+new mapboxgl.GeolocateControl({
+positionOptions: {
+enableHighAccuracy: true
+},
+// When active the map will receive updates to the device's location as it changes.
+trackUserLocation: true,
+// Draw an arrow next to the location dot to indicate which direction the device is heading.
+showUserHeading: true
+})
+);
+  
+  
 </script>
 
 </body>
