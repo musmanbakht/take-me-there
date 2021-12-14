@@ -21,6 +21,8 @@ body { margin: 0; padding: 0; }
         center: [-96, 37.8],
         zoom: 2
     });
+  
+  L.circle([-96, 37.5], 20000).addTo(map);
     map.on('load', () => {
         // Add an image to use as a custom marker
         map.loadImage(
