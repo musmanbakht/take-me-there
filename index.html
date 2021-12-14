@@ -22,10 +22,6 @@ body { margin: 0; padding: 0; }
         zoom: 2
     });
   
-  var center = [-96, 37.8];
-var radius = 500;
-var options = {steps: 50, units: 'kilometers', properties: {foo: 'bar'}};
-var circle = turf.circle(center, radius, options);
     map.on('load', () => {
         // Add an image to use as a custom marker
         map.loadImage(
