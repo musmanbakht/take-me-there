@@ -82,7 +82,7 @@ data: 'https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/hotels.geojson
                 if (error) throw error;
                 map.addImage('park', image);
                 // Add a GeoJSON source with 2 points
-                map.addSource('points', {
+                map.addSource('points1', {
 
 type: 'geojson',
 // Use a URL for the value for the `data` property.
@@ -91,9 +91,9 @@ data: 'https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/park.geojson?v
 
                 // Add a symbol layer
                 map.addLayer({
-                    'id': 'points',
+                    'id': 'parks',
                     'type': 'symbol',
-                    'source': 'points',
+                    'source': 'points1',
                     'layout': {
                         'icon-image': 'park',
                         // get the title name from the source's "title" property
