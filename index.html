@@ -108,6 +108,26 @@ data: 'https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/park.geojson?v
                 });
             }
         );
+      
+              map.on("click", "parks", (e) => {
+          const trailhead = e.features[0];
+
+          new mapboxgl.Popup()
+
+            .setHTML(`<b>${trailhead.properties.Name}</b>${trailhead.properties.PARK_NAME}`)
+
+            .setLngLat(trailhead.geometry.coordinates)
+            .addTo(map);
+
+        });
+
+        map.on("mouseenter", "trailheads-circle", () => {
+          map.getCanvas().style.cursor = "pointer";
+        });
+
+        map.on("mouseleave", "trailheads-circle", () => {
+          map.getCanvas().style.cursor = "";
+        });
     });
   
       const fm = {
