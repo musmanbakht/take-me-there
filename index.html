@@ -28,9 +28,9 @@ body { margin: 0; padding: 0; }
           .monu {
   background-image: url('https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/col-vec-mon.png?v=1640285796784');
   background-size: cover;
-  width: 50px;
+  width: 70px;
   height: 50px;
-  border-radius: 80%;
+  border-radius: 100%;
           cursor: pointer;}
 </style>
 </head>
@@ -218,7 +218,7 @@ new mapboxgl.Popup({ offset: 25 }) // add popups
 )
 .addTo(map);
 }
-        const cent = {
+        const monu = {
   "type": "FeatureCollection",
   "features": [
     {
@@ -227,23 +227,23 @@ new mapboxgl.Popup({ offset: 25 }) // add popups
         "marker-color": "#7e7e7e",
         "marker-size": "medium",
         "marker-symbol": "",
-        "title": "The Centaurus Mall",
-        "description": "The Centaurus is a mixed use real estate development in the city of Islamabad, Pakistan. The project includes a 36-floor hotel, three 23-floor residential and office towers and a five-story shopping mall"
+        "title": "Pakistan Monument",
+        "description": "The Pakistan Monument is a national monument and heritage museum located on the western Shakarparian Hills in Islamabad, Pakistan. The monument was constructed to symbolize the unity of the Pakistani people. It is dedicated to the people of Pakistan who sacrificed their \"today\" for a better \"tomorrow\"."
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          73.04967284202576,
-          33.70773166427151
+          73.06846708059311,
+          33.693303034875846
         ]
       }
     }
   ]
 };
-    for (const feature of cent.features) {
+    for (const feature of monu.features) {
 // create a HTML element for each feature
 const el = document.createElement('div');
-el.className = 'cent';
+el.className = 'monu';
  
 // make a marker for each feature and add it to the map
 new mapboxgl.Marker(el)
