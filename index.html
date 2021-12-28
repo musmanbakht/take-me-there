@@ -137,6 +137,67 @@ data: 'https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/park.geojson?v
           map.getCanvas().style.cursor = "";
         });
     });
+  // mountains
+      map.on('load', () => {
+        // Add an image to use as a custom marker
+        map.loadImage(
+            'https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/mountain.png?v=1640706076164',
+            (error, image) => {
+                if (error) throw error;
+                map.addImage('elev', image);
+                // Add a GeoJSON source with 2 points
+                map.addSource('points2', {
+
+type: 'geojson',
+// Use a URL for the value for the `data` property.
+data: 'https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/elevations.geojson?v=1640705303221'
+});
+
+                // Add a symbol layer
+                map.addLayer({
+                    'id': 'elev',
+                    'type': 'symbol',
+                    'source': 'points2',
+                    'layout': {
+                        'icon-image': 'park',
+                        // get the title name from the source's "title" property
+                        'text-field': ['get', 'Name'],
+                        'text-font': [
+                            'Open Sans Semibold',
+                            'Arial Unicode MS Bold'
+                        ],
+                        'text-offset': [0, 1.25],
+                        'text-anchor': 'top'
+                    }
+                });
+            }
+        );
+      
+              map.on("click", "parks", (e) => {
+          const elevation = e.features[0];
+
+          new mapboxgl.Popup()
+
+            .setHTML(`<b>${el.properties.title}</b>${trailhead.properties.PARK_NAME}`)
+
+            .setLngLat(trailhead.geometry.coordinates)
+            .addTo(map);
+
+        });
+
+        map.on("mouseenter", "trailheads-circle", () => {
+          map.getCanvas().style.cursor = "pointer";
+        });
+
+        map.on("mouseleave", "trailheads-circle", () => {
+          map.getCanvas().style.cursor = "";
+        });
+    });
+  
+  
+  
+  
+  
   
       const fm = {
 
