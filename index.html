@@ -49,9 +49,6 @@ body { margin: 0; padding: 0; }
   zoom: 4
     });
   
-  
-  
-  
   /* Given a query in the form "lng, lat" or "lat, lng"
 * returns the matching geographic coordinate(s)
 * as search results in carmen geojson format,
@@ -109,7 +106,7 @@ new MapboxGeocoder({
 accessToken: mapboxgl.accessToken,
 localGeocoder: coordinatesGeocoder,
 zoom: 4,
-placeholder: 'Try: -40, 170',
+placeholder: '        Try: -40, 170',
 mapboxgl: mapboxgl,
 reverseGeocode: true
 })
@@ -120,13 +117,14 @@ reverseGeocode: true
   
   
   
-  
+  //show directions 
   map.addControl(
 new MapboxDirections({
 accessToken: mapboxgl.accessToken
 }),
 'top-left'
 );
+  //show navigation button
   map.addControl(new mapboxgl.NavigationControl());
 //adding geojson features  
     map.on('load', () => {
@@ -402,7 +400,7 @@ new mapboxgl.Popup({ offset: 25 }) // add popups
 .addTo(map);
 }
   
-  
+// show location button  
   map.addControl(
 new mapboxgl.GeolocateControl({
 positionOptions: {
