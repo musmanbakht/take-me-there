@@ -32,15 +32,16 @@ body { margin: 0; padding: 0; }
   height: 50px;
   border-radius: 100%;
           cursor: pointer;}
+            .mquaid {
+  background-image: url('https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/mquaid.png?v=1641127469987');
+  background-size: cover;
+  width: 70px;
+  height: 50px;
+  border-radius: 100%;
+          cursor: pointer;}
 </style>
 </head>
 <body>
-          <img
-          src="https://cdn.glitch.com/a9975ea6-8949-4bab-addb-8a95021dc2da%2Fillustration.svg?v=1618177344016"
-          class="illustration"
-          alt="Editor illustration"
-          title="Click the image!"
-        >
   <script src="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v4.7.2/mapbox-gl-geocoder.min.js"></script>
 <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v4.7.2/mapbox-gl-geocoder.css" type="text/css">
   <script src="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-directions/v4.1.0/mapbox-gl-directions.js"></script>
@@ -119,12 +120,7 @@ mapboxgl: mapboxgl,
 reverseGeocode: true
 })
 );
-  
-  
-  
-  
-  
-  
+    
   //show directions 
   map.addControl(
 new MapboxDirections({
@@ -407,6 +403,47 @@ new mapboxgl.Popup({ offset: 25 }) // add popups
 )
 .addTo(map);
 }
+        const mquaid = {
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#7e7e7e",
+        "marker-size": "medium",
+        "marker-symbol": "",
+        "title": "Mazar e Quaid ",
+        "description": "Mazar-e-Quaid, also known as Jinnah Mausoleum or the National Mausoleum, is the final resting place of Muhammad Ali Jinnah, the founder of Pakistan. Designed in a 1960s modernist style, it was completed in 1971, and is an iconic symbol of Karachi as well as one of the most popular tourist sites in the city."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.04102039337158,
+          24.875370033902772
+        ]
+      }
+    }
+  ]
+};
+    for (const feature of mquaid.features) {
+// create a HTML element for each feature
+const el = document.createElement('div');
+el.className = 'mquaid';
+ 
+// make a marker for each feature and add it to the map
+new mapboxgl.Marker(el)
+.setLngLat(feature.geometry.coordinates)
+.setPopup(
+new mapboxgl.Popup({ offset: 25 }) // add popups
+.setHTML(
+`<h3>${feature.properties.title}</h3><p>${feature.properties.description}</p>`
+)
+)
+.addTo(map);
+}
+  
+  
+  
   
 // show location button  
   map.addControl(
