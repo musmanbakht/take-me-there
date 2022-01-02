@@ -53,10 +53,17 @@ body { margin: 0; padding: 0; }
   height: 80px;
   border-radius: 100%;
           cursor: pointer;}
-                  .mpk {
-  background-image: url('https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/mpk.png?v=1641129622180');
+                  .bm {
+  background-image: url('https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/badshahi-masjid.png?v=1641127469659');
   background-size: cover;
-  width: 80px;
+  width: 90px;
+  height: 90px;
+  border-radius: 100%;
+          cursor: pointer;}
+                    .bkhy {
+  background-image: url('https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/babekhyber.png?v=1641130506575');
+  background-size: cover;
+  width: 100px;
   height: 90px;
   border-radius: 100%;
           cursor: pointer;}
@@ -523,6 +530,84 @@ new mapboxgl.Popup({ offset: 25 }) // add popups
 // create a HTML element for each feature
 const el = document.createElement('div');
 el.className = 'mpk';
+ 
+// make a marker for each feature and add it to the map
+new mapboxgl.Marker(el)
+.setLngLat(feature.geometry.coordinates)
+.setPopup(
+new mapboxgl.Popup({ offset: 25 }) // add popups
+.setHTML(
+`<h3>${feature.properties.title}</h3><p>${feature.properties.description}</p>`
+)
+)
+.addTo(map);
+}
+  
+            const bm = {
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#7e7e7e",
+        "marker-size": "medium",
+        "marker-symbol": "",
+        "title": "Badshahi Mosque",
+        "description": "The Badshahi Mosque is a Mughal-era congregational mosque in Lahore, capital of the Pakistani province of Punjab, Pakistan. The mosque is located west of Lahore Fort along the outskirts of the Walled City of Lahore, and is widely considered to be one of Lahore's most iconic landmarks."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.30988192558289,
+          31.58793102096808
+        ]
+      }
+    }
+  ]
+};
+    for (const feature of bm.features) {
+// create a HTML element for each feature
+const el = document.createElement('div');
+el.className = 'bm';
+ 
+// make a marker for each feature and add it to the map
+new mapboxgl.Marker(el)
+.setLngLat(feature.geometry.coordinates)
+.setPopup(
+new mapboxgl.Popup({ offset: 25 }) // add popups
+.setHTML(
+`<h3>${feature.properties.title}</h3><p>${feature.properties.description}</p>`
+)
+)
+.addTo(map);
+}
+  //bab e khyber
+              const bkhy = {
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#7e7e7e",
+        "marker-size": "medium",
+        "marker-symbol": "",
+        "title": "Bab e Khyber",
+        "description": "The Bab-e-Khyber is a monument situated at the entrance of the Khyber Pass in the Khyber Pakhtunkhwa province of Pakistan. The gate is located immediately west of Peshawar, with the historic Jamrud Fort lying adjacent to it."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.37998700141907,
+          34.002513466080124
+        ]
+      }
+    }
+  ]
+};
+    for (const feature of bkhy.features) {
+// create a HTML element for each feature
+const el = document.createElement('div');
+el.className = 'bkhy';
  
 // make a marker for each feature and add it to the map
 new mapboxgl.Marker(el)
