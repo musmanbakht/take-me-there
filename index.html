@@ -49,8 +49,8 @@ body { margin: 0; padding: 0; }
                 .mpk {
   background-image: url('https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/mpk.png?v=1641127470308');
   background-size: cover;
-  width: 50px;
-  height: 50px;
+  width: 80px;
+  height: 100px;
   border-radius: 100%;
           cursor: pointer;}
   
@@ -499,14 +499,14 @@ new mapboxgl.Popup({ offset: 25 }) // add popups
         "marker-color": "#7e7e7e",
         "marker-size": "medium",
         "marker-symbol": "",
-        "title": "Qila Derawar",
-        "description": "Derawar Fort (Urdu: قِلعہ دراوڑ), is a large square fortress in Ahmadpur East Tehsil, Punjab, Pakistan. Approximately 130 km south of the city of Bahawalpur, the forty bastions of Derawar are visible for many miles in the Cholistan Desert. The walls have a perimeter of 1500 metres and stand up to thirty metres high."
+        "title": "Minar e Pakistan",
+        "description": "Minar-e-Pakistan (Urdu: مینارِ پاکستان) is a national monument located in Lahore, Pakistan.[2] The tower was built between 1960 and 1968 on the site where the All-India Muslim League passed the Lahore Resolution (which was latter called Pakistan Resolution) on March 23, 1940 - the first official call for a separate and independent homeland for the Muslims of British India, as espoused by the two-nation theory."
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          71.33662104606627,
-          28.768044696312952
+          74.30949568748474,
+          31.59248224267621
         ]
       }
     }
@@ -515,7 +515,7 @@ new mapboxgl.Popup({ offset: 25 }) // add popups
     for (const feature of mpk.features) {
 // create a HTML element for each feature
 const el = document.createElement('div');
-el.className = 'derawar';
+el.className = 'mpk';
  
 // make a marker for each feature and add it to the map
 new mapboxgl.Marker(el)
