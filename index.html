@@ -42,8 +42,8 @@ body { margin: 0; padding: 0; }
               .derawar {
   background-image: url('https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/derawar.png?v=1641128355820');
   background-size: cover;
-  width: 90px;
-  height: 50px;
+  width: 80px;
+  height: 40px;
   border-radius: 100%;
           cursor: pointer;}
                 .mpk {
@@ -62,6 +62,13 @@ body { margin: 0; padding: 0; }
           cursor: pointer;}
                     .bkhy {
   background-image: url('https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/babekhyber.png?v=1641130506575');
+  background-size: cover;
+  width: 100px;
+  height: 90px;
+  border-radius: 100%;
+          cursor: pointer;}
+                      .ziarat {
+  background-image: url('https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/ziarat.png?v=1641131311197');
   background-size: cover;
   width: 100px;
   height: 90px;
@@ -620,7 +627,45 @@ new mapboxgl.Popup({ offset: 25 }) // add popups
 )
 .addTo(map);
 }
-  
+  // ziarat
+          const ziarat = {
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#7e7e7e",
+        "marker-size": "medium",
+        "marker-symbol": "",
+        "title": "Bab e Khyber",
+        "description": "The Bab-e-Khyber is a monument situated at the entrance of the Khyber Pass in the Khyber Pakhtunkhwa province of Pakistan. The gate is located immediately west of Peshawar, with the historic Jamrud Fort lying adjacent to it."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.37998700141907,
+          34.002513466080124
+        ]
+      }
+    }
+  ]
+};
+    for (const feature of ziarat.features) {
+// create a HTML element for each feature
+const el = document.createElement('div');
+el.className = 'ziarat';
+ 
+// make a marker for each feature and add it to the map
+new mapboxgl.Marker(el)
+.setLngLat(feature.geometry.coordinates)
+.setPopup(
+new mapboxgl.Popup({ offset: 25 }) // add popups
+.setHTML(
+`<h3>${feature.properties.title}</h3><p>${feature.properties.description}</p>`
+)
+)
+.addTo(map);
+}
   
 // show location button  
   map.addControl(
