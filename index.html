@@ -39,6 +39,21 @@ body { margin: 0; padding: 0; }
   height: 50px;
   border-radius: 100%;
           cursor: pointer;}
+              .derawar {
+  background-image: url('https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/derawar.png?v=1641128355820');
+  background-size: cover;
+  width: 90px;
+  height: 50px;
+  border-radius: 100%;
+          cursor: pointer;}
+                .mpk {
+  background-image: url('https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/mpk.png?v=1641127470308');
+  background-size: cover;
+  width: 50px;
+  height: 50px;
+  border-radius: 100%;
+          cursor: pointer;}
+  
 </style>
 </head>
 <body>
@@ -279,12 +294,7 @@ data: 'https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/elevations.geo
           map.getCanvas().style.cursor = "";
         });
     });
-  
-  
-  
-  
-  
-  
+  //faisal mosque
       const fm = {
 
   "type": "FeatureCollection",
@@ -325,8 +335,7 @@ new mapboxgl.Popup({ offset: 25 }) // add popups
 )
 .addTo(map);
 }
-  
-  
+  //centaurus
       const cent = {
   "type": "FeatureCollection",
   "features": [
@@ -365,6 +374,7 @@ new mapboxgl.Popup({ offset: 25 }) // add popups
 )
 .addTo(map);
 }
+  //monument
         const monu = {
   "type": "FeatureCollection",
   "features": [
@@ -441,8 +451,83 @@ new mapboxgl.Popup({ offset: 25 }) // add popups
 )
 .addTo(map);
 }
-  
-  
+  //qila derawar
+         const der = {
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#7e7e7e",
+        "marker-size": "medium",
+        "marker-symbol": "",
+        "title": "Qila Derawar",
+        "description": "Derawar Fort (Urdu: قِلعہ دراوڑ), is a large square fortress in Ahmadpur East Tehsil, Punjab, Pakistan. Approximately 130 km south of the city of Bahawalpur, the forty bastions of Derawar are visible for many miles in the Cholistan Desert. The walls have a perimeter of 1500 metres and stand up to thirty metres high."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.33662104606627,
+          28.768044696312952
+        ]
+      }
+    }
+  ]
+};
+    for (const feature of der.features) {
+// create a HTML element for each feature
+const el = document.createElement('div');
+el.className = 'derawar';
+ 
+// make a marker for each feature and add it to the map
+new mapboxgl.Marker(el)
+.setLngLat(feature.geometry.coordinates)
+.setPopup(
+new mapboxgl.Popup({ offset: 25 }) // add popups
+.setHTML(
+`<h3>${feature.properties.title}</h3><p>${feature.properties.description}</p>`
+)
+)
+.addTo(map);
+}
+           const mpk = {
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#7e7e7e",
+        "marker-size": "medium",
+        "marker-symbol": "",
+        "title": "Qila Derawar",
+        "description": "Derawar Fort (Urdu: قِلعہ دراوڑ), is a large square fortress in Ahmadpur East Tehsil, Punjab, Pakistan. Approximately 130 km south of the city of Bahawalpur, the forty bastions of Derawar are visible for many miles in the Cholistan Desert. The walls have a perimeter of 1500 metres and stand up to thirty metres high."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.33662104606627,
+          28.768044696312952
+        ]
+      }
+    }
+  ]
+};
+    for (const feature of mpk.features) {
+// create a HTML element for each feature
+const el = document.createElement('div');
+el.className = 'derawar';
+ 
+// make a marker for each feature and add it to the map
+new mapboxgl.Marker(el)
+.setLngLat(feature.geometry.coordinates)
+.setPopup(
+new mapboxgl.Popup({ offset: 25 }) // add popups
+.setHTML(
+`<h3>${feature.properties.title}</h3><p>${feature.properties.description}</p>`
+)
+)
+.addTo(map);
+}
   
   
 // show location button  
