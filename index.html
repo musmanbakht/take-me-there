@@ -1,254 +1,275 @@
 <!DOCTYPE html>
 <html>
-<head>
-<meta charset="utf-8">
-<title>Add markers to a web map with a symbol layer</title>
-<meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no">
-<link href="https://api.mapbox.com/mapbox-gl-js/v2.6.0/mapbox-gl.css" rel="stylesheet">
-<script src="https://api.mapbox.com/mapbox-gl-js/v2.6.0/mapbox-gl.js"></script>
-<style>
-body { margin: 0; padding: 0; }
-#map { position: absolute; top: 0; bottom: 0; width: 100%; }
-  
-   .fm {
-  background-image: url('https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/fmosque.png?v=1639764327762');
-  background-size: cover;
-  width: 50px;
-  height: 50px;
-  border-radius: 80%;
-     cursor: pointer;}
-        .cent {
-  background-image: url('https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/centaurus.png?v=1639816773301');
-  background-size: cover;
-  width: 50px;
-  height: 50px;
-  border-radius: 80%;
-          cursor: pointer;}
-  
-          .monu {
-  background-image: url('https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/col-vec-mon.png?v=1640285796784');
-  background-size: cover;
-  width: 70px;
-  height: 50px;
-  border-radius: 100%;
-          cursor: pointer;}
-            .mquaid {
-  background-image: url('https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/mquaid.png?v=1641127469987');
-  background-size: cover;
-  width: 70px;
-  height: 50px;
-  border-radius: 100%;
-          cursor: pointer;}
-              .derawar {
-  background-image: url('https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/derawar.png?v=1641128355820');
-  background-size: cover;
-  width: 80px;
-  height: 40px;
-  border-radius: 100%;
-          cursor: pointer;}
-                .mpk {
-  background-image: url('https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/mpk.png?v=1641129622180');
-  background-size: cover;
-  width: 80px;
-  height: 80px;
-  border-radius: 100%;
-          cursor: pointer;}
-                  .bm {
-  background-image: url('https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/badshahi-masjid.png?v=1641127469659');
-  background-size: cover;
-  width: 90px;
-  height: 90px;
-  border-radius: 100%;
-          cursor: pointer;}
-                    .bkhy {
-  background-image: url('https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/babekhyber.png?v=1641130506575');
-  background-size: cover;
-  width: 100px;
-  height: 90px;
-  border-radius: 100%;
-          cursor: pointer;}
-                      .ziarat {
-  background-image: url('https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/ziarat.png?v=1641131311197');
-  background-size: cover;
-  width: 100px;
-  height: 90px;
-  border-radius: 100%;
-          cursor: pointer;}
-  
-</style>
-</head>
-<body>
-  <script src="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v4.7.2/mapbox-gl-geocoder.min.js"></script>
-<link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v4.7.2/mapbox-gl-geocoder.css" type="text/css">
-  <script src="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-directions/v4.1.0/mapbox-gl-directions.js"></script>
-<link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-directions/v4.1.0/mapbox-gl-directions.css" type="text/css">
-<div id="map"></div>
-<script>
-	mapboxgl.accessToken = 'pk.eyJ1IjoidXNtYW5iYWtodCIsImEiOiJja3Y3M2Joa3o3eG5rMm9waGdmdHh2OXV3In0.3lKkJWjChrwU4empcn0C7g';
-    const map = new mapboxgl.Map({
-        container: 'map',
-        style: 'mapbox://styles/mapbox/streets-v11',
-  center: [70, 32.8],
-  zoom: 5
-    });
-  
-  
-  
-  /* Given a query in the form "lng, lat" or "lat, lng"
-* returns the matching geographic coordinate(s)
-* as search results in carmen geojson format,
-* https://github.com/mapbox/carmen/blob/master/carmen-geojson.md */
-const coordinatesGeocoder = function (query) {
-// Match anything which looks like
-// decimal degrees coordinate pair.
-const matches = query.match(
-/^[ ]*(?:Lat: )?(-?\d+\.?\d*)[, ]+(?:Lng: )?(-?\d+\.?\d*)[ ]*$/i
-);
-if (!matches) {
-return null;
-}
- 
-function coordinateFeature(lng, lat) {
-return {
-center: [lng, lat],
-geometry: {
-type: 'Point',
-coordinates: [lng, lat]
-},
-place_name: 'Lat: ' + lat + ' Lng: ' + lng,
-place_type: ['coordinate'],
-properties: {},
-type: 'Feature'
-};
-}
- 
-const coord1 = Number(matches[1]);
-const coord2 = Number(matches[2]);
-const geocodes = [];
- 
-if (coord1 < -90 || coord1 > 90) {
-// must be lng, lat
-geocodes.push(coordinateFeature(coord1, coord2));
-}
- 
-if (coord2 < -90 || coord2 > 90) {
-// must be lat, lng
-geocodes.push(coordinateFeature(coord2, coord1));
-}
- 
-if (geocodes.length === 0) {
-// else could be either lng, lat or lat, lng
-geocodes.push(coordinateFeature(coord1, coord2));
-geocodes.push(coordinateFeature(coord2, coord1));
-}
- 
-return geocodes;
-};
- 
-// Add the control to the map.
-map.addControl(
-new MapboxGeocoder({
-accessToken: mapboxgl.accessToken,
-localGeocoder: coordinatesGeocoder,
-zoom: 4,
-placeholder: '        Try: -40, 170',
-mapboxgl: mapboxgl,
-reverseGeocode: true
-})
-);
-    
-  //show directions 
-  map.addControl(
-new MapboxDirections({
-accessToken: mapboxgl.accessToken
-}),
-'top-left'
-);
-  //show navigation button
-  map.addControl(new mapboxgl.NavigationControl());
-//adding geojson features  
-    map.on('load', () => {
+  <head>
+    <meta charset="utf-8" />
+    <title>Add markers to a web map with a symbol layer</title>
+    <meta
+      name="viewport"
+      content="initial-scale=1,maximum-scale=1,user-scalable=no"
+    />
+    <link
+      href="https://api.mapbox.com/mapbox-gl-js/v2.6.0/mapbox-gl.css"
+      rel="stylesheet"
+    />
+    <script src="https://api.mapbox.com/mapbox-gl-js/v2.6.0/mapbox-gl.js"></script>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      #map {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 100%;
+      }
+
+      .fm {
+        background-image: url("https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/fmosque.png?v=1639764327762");
+        background-size: cover;
+        width: 50px;
+        height: 50px;
+        border-radius: 80%;
+        cursor: pointer;
+      }
+      .cent {
+        background-image: url("https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/centaurus.png?v=1639816773301");
+        background-size: cover;
+        width: 50px;
+        height: 50px;
+        border-radius: 80%;
+        cursor: pointer;
+      }
+
+      .monu {
+        background-image: url("https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/col-vec-mon.png?v=1640285796784");
+        background-size: cover;
+        width: 70px;
+        height: 50px;
+        border-radius: 100%;
+        cursor: pointer;
+      }
+      .mquaid {
+        background-image: url("https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/mquaid.png?v=1641127469987");
+        background-size: cover;
+        width: 70px;
+        height: 50px;
+        border-radius: 100%;
+        cursor: pointer;
+      }
+      .derawar {
+        background-image: url("https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/derawar.png?v=1641128355820");
+        background-size: cover;
+        width: 80px;
+        height: 40px;
+        border-radius: 100%;
+        cursor: pointer;
+      }
+      .mpk {
+        background-image: url("https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/mpk.png?v=1641129622180");
+        background-size: cover;
+        width: 80px;
+        height: 80px;
+        border-radius: 100%;
+        cursor: pointer;
+      }
+      .bm {
+        background-image: url("https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/badshahi-masjid.png?v=1641127469659");
+        background-size: cover;
+        width: 90px;
+        height: 90px;
+        border-radius: 100%;
+        cursor: pointer;
+      }
+      .bkhy {
+        background-image: url("https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/babekhyber.png?v=1641130506575");
+        background-size: cover;
+        width: 100px;
+        height: 90px;
+        border-radius: 100%;
+        cursor: pointer;
+      }
+      .ziarat {
+        background-image: url("https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/ziarat.png?v=1641131311197");
+        background-size: cover;
+        width: 100px;
+        height: 90px;
+        border-radius: 100%;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <script src="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v4.7.2/mapbox-gl-geocoder.min.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v4.7.2/mapbox-gl-geocoder.css"
+      type="text/css"
+    />
+    <script src="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-directions/v4.1.0/mapbox-gl-directions.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-directions/v4.1.0/mapbox-gl-directions.css"
+      type="text/css"
+    />
+    <div id="map"></div>
+    <script>
+      mapboxgl.accessToken =
+        "pk.eyJ1IjoidXNtYW5iYWtodCIsImEiOiJja3Y3M2Joa3o3eG5rMm9waGdmdHh2OXV3In0.3lKkJWjChrwU4empcn0C7g";
+      const map = new mapboxgl.Map({
+        container: "map",
+        style: "mapbox://styles/mapbox/streets-v11",
+        center: [70, 32.8],
+        zoom: 5,
+      });
+
+      /* Given a query in the form "lng, lat" or "lat, lng"
+       * returns the matching geographic coordinate(s)
+       * as search results in carmen geojson format,
+       * https://github.com/mapbox/carmen/blob/master/carmen-geojson.md */
+      const coordinatesGeocoder = function (query) {
+        // Match anything which looks like
+        // decimal degrees coordinate pair.
+        const matches = query.match(
+          /^[ ]*(?:Lat: )?(-?\d+\.?\d*)[, ]+(?:Lng: )?(-?\d+\.?\d*)[ ]*$/i
+        );
+        if (!matches) {
+          return null;
+        }
+
+        function coordinateFeature(lng, lat) {
+          return {
+            center: [lng, lat],
+            geometry: {
+              type: "Point",
+              coordinates: [lng, lat],
+            },
+            place_name: "Lat: " + lat + " Lng: " + lng,
+            place_type: ["coordinate"],
+            properties: {},
+            type: "Feature",
+          };
+        }
+
+        const coord1 = Number(matches[1]);
+        const coord2 = Number(matches[2]);
+        const geocodes = [];
+
+        if (coord1 < -90 || coord1 > 90) {
+          // must be lng, lat
+          geocodes.push(coordinateFeature(coord1, coord2));
+        }
+
+        if (coord2 < -90 || coord2 > 90) {
+          // must be lat, lng
+          geocodes.push(coordinateFeature(coord2, coord1));
+        }
+
+        if (geocodes.length === 0) {
+          // else could be either lng, lat or lat, lng
+          geocodes.push(coordinateFeature(coord1, coord2));
+          geocodes.push(coordinateFeature(coord2, coord1));
+        }
+
+        return geocodes;
+      };
+
+      // Add the control to the map.
+      map.addControl(
+        new MapboxGeocoder({
+          accessToken: mapboxgl.accessToken,
+          localGeocoder: coordinatesGeocoder,
+          zoom: 4,
+          placeholder: "        Try: -40, 170",
+          mapboxgl: mapboxgl,
+          reverseGeocode: true,
+        })
+      );
+
+      //show directions
+      map.addControl(
+        new MapboxDirections({
+          accessToken: mapboxgl.accessToken,
+        }),
+        "top-left"
+      );
+      //show navigation button
+      map.addControl(new mapboxgl.NavigationControl());
+      //adding geojson features
+      map.on("load", () => {
         // Add an image to use as a custom marker
         map.loadImage(
-            'https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281%2Fhotel.small.png?v=1638376254005',
-            (error, image) => {
-                if (error) throw error;
-                map.addImage('hotel', image);
-                // Add a GeoJSON source with 2 points
-                map.addSource('points', {
+          "https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281%2Fhotel.small.png?v=1638376254005",
+          (error, image) => {
+            if (error) throw error;
+            map.addImage("hotel", image);
+            // Add a GeoJSON source with 2 points
+            map.addSource("points", {
+              type: "geojson",
+              // Use a URL for the value for the `data` property.
+              data: "https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/hotels.geojson?v=1639764781898",
+            });
 
-type: 'geojson',
-// Use a URL for the value for the `data` property.
-data: 'https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/hotels.geojson?v=1639764781898'
-});
-
-                // Add a symbol layer
-                map.addLayer({
-                    'id': 'points',
-                    'type': 'symbol',
-                    'source': 'points',
-                    'layout': {
-                        'icon-image': 'hotel',
-                        // get the title name from the source's "title" property
-                        'text-field': ['get', 'Name'],
-                        'text-font': [
-                            'Open Sans Semibold',
-                            'Arial Unicode MS Bold'
-                        ],
-                        'text-offset': [0, 1.25],
-                        'text-anchor': 'top'
-                    }
-                });
-            }
+            // Add a symbol layer
+            map.addLayer({
+              id: "points",
+              type: "symbol",
+              source: "points",
+              layout: {
+                "icon-image": "hotel",
+                // get the title name from the source's "title" property
+                "text-field": ["get", "Name"],
+                "text-font": ["Open Sans Semibold", "Arial Unicode MS Bold"],
+                "text-offset": [0, 1.25],
+                "text-anchor": "top",
+              },
+            });
+          }
         );
-    });
-  
-  
-    map.on('load', () => {
+      });
+
+      map.on("load", () => {
         // Add an image to use as a custom marker
         map.loadImage(
-            'https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/park_small.png?v=1639850409291',
-            (error, image) => {
-                if (error) throw error;
-                map.addImage('park', image);
-                // Add a GeoJSON source with 2 points
-                map.addSource('points1', {
+          "https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/park_small.png?v=1639850409291",
+          (error, image) => {
+            if (error) throw error;
+            map.addImage("park", image);
+            // Add a GeoJSON source with 2 points
+            map.addSource("points1", {
+              type: "geojson",
+              // Use a URL for the value for the `data` property.
+              data: "https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/park.geojson?v=1640024093780",
+            });
 
-type: 'geojson',
-// Use a URL for the value for the `data` property.
-data: 'https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/park.geojson?v=1640024093780'
-});
-
-                // Add a symbol layer
-                map.addLayer({
-                    'id': 'parks',
-                    'type': 'symbol',
-                    'source': 'points1',
-                    'layout': {
-                        'icon-image': 'park',
-                        // get the title name from the source's "title" property
-                        'text-field': ['get', 'Name'],
-                        'text-font': [
-                            'Open Sans Semibold',
-                            'Arial Unicode MS Bold'
-                        ],
-                        'text-offset': [0, 1.25],
-                        'text-anchor': 'top'
-                    }
-                });
-            }
+            // Add a symbol layer
+            map.addLayer({
+              id: "parks",
+              type: "symbol",
+              source: "points1",
+              layout: {
+                "icon-image": "park",
+                // get the title name from the source's "title" property
+                "text-field": ["get", "Name"],
+                "text-font": ["Open Sans Semibold", "Arial Unicode MS Bold"],
+                "text-offset": [0, 1.25],
+                "text-anchor": "top",
+              },
+            });
+          }
         );
-      
-              map.on("click", "parks", (e) => {
+
+        map.on("click", "parks", (e) => {
           const trailhead = e.features[0];
 
           new mapboxgl.Popup()
 
-            .setHTML(`<b>${trailhead.properties.Name}</b>${trailhead.properties.PARK_NAME}`)
+            .setHTML(
+              `<b>${trailhead.properties.Name}</b>${trailhead.properties.PARK_NAME}`
+            )
 
             .setLngLat(trailhead.geometry.coordinates)
             .addTo(map);
-
         });
 
         map.on("mouseenter", "trailheads-circle", () => {
@@ -258,53 +279,52 @@ data: 'https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/park.geojson?v
         map.on("mouseleave", "trailheads-circle", () => {
           map.getCanvas().style.cursor = "";
         });
-    });
-  // mountains
-      map.on('load', () => {
+      });
+      // mountains
+      map.on("load", () => {
         // Add an image to use as a custom marker
         map.loadImage(
-            'https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/mountainsmall.png?v=1640706893336',
-            (error, image) => {
-                if (error) throw error;
-                map.addImage('mountain', image);
-                // Add a GeoJSON source with 2 points
-                map.addSource('points2', {
+          "https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/mountainsmall.png?v=1640706893336",
+          (error, image) => {
+            if (error) throw error;
+            map.addImage("mountain", image);
+            // Add a GeoJSON source with 2 points
+            map.addSource("points2", {
+              type: "geojson",
+              // Use a URL for the value for the `data` property.
+              data: "https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/elevations.geojson?v=1640705303221",
+            });
 
-type: 'geojson',
-// Use a URL for the value for the `data` property.
-data: 'https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/elevations.geojson?v=1640705303221'
-});
-
-                // Add a symbol layer
-                map.addLayer({
-                    'id': 'elev',
-                    'type': 'symbol',
-                    'source': 'points2',
-                    'layout': {
-                        'icon-image': 'mountain',
-                        // get the title name from the source's "title" property
-                        'text-field': ['get', 'title'],
-                        'text-font': [
-                            'Open Sans Semibold',
-                            'Arial Unicode MS Bold'
-                        ],
-                        'text-offset': [0, 1.25],
-                        'text-anchor': 'top'
-                    }
-                });
-            }
+            // Add a symbol layer
+            map.addLayer({
+              id: "elev",
+              type: "symbol",
+              source: "points2",
+              layout: {
+                "icon-image": "mountain",
+                // get the title name from the source's "title" property
+                "text-field": ["get", "title"],
+                "text-font": ["Open Sans Semibold", "Arial Unicode MS Bold"],
+                "text-offset": [0, 1.25],
+                "text-anchor": "top",
+              },
+            });
+          }
         );
-      
-              map.on("click", "elev", (e) => {
+
+        map.on("click", "elev", (e) => {
           const elevation = e.features[0];
 
           new mapboxgl.Popup()
 
-            .setHTML(`<b>${elevation.properties.title}</b>${" "}</b>${elevation.properties.description}`)
+            .setHTML(
+              `<b>${elevation.properties.title}</b>${" "}</b>${
+                elevation.properties.description
+              }`
+            )
 
             .setLngLat(elevation.geometry.coordinates)
             .addTo(map);
-
         });
 
         map.on("mouseenter", "elev", () => {
@@ -314,374 +334,351 @@ data: 'https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/elevations.geo
         map.on("mouseleave", "elev", () => {
           map.getCanvas().style.cursor = "";
         });
-    });
-  //faisal mosque
+      });
+      //faisal mosque
       const fm = {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: {
+              "marker-color": "#7e7e7e",
+              "marker-size": "medium",
+              "marker-symbol": "",
+              title: "Shah Faisal Mosque",
+              description:
+                "one of biggest landmark representing islamic state of Pakistan",
+            },
+            geometry: {
+              type: "Point",
+              coordinates: [73.0384612083435, 33.72911353180779],
+            },
+          },
+        ],
+      };
+      for (const feature of fm.features) {
+        // create a HTML element for each feature
+        const el = document.createElement("div");
+        el.className = "fm";
 
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "properties": {
-        "marker-color": "#7e7e7e",
-        "marker-size": "medium",
-        "marker-symbol": "",
-        "title": "Shah Faisal Mosque",
-        "description": "one of biggest landmark representing islamic state of Pakistan"
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          73.0384612083435,
-          33.72911353180779
-        ]
+        // make a marker for each feature and add it to the map
+        new mapboxgl.Marker(el)
+          .setLngLat(feature.geometry.coordinates)
+          .setPopup(
+            new mapboxgl.Popup({ offset: 25 }) // add popups
+              .setHTML(
+                `<h3>${feature.properties.title}</h3><p>${feature.properties.description}</p>`
+              )
+          )
+          .addTo(map);
       }
-    }
-  ]
-
-};
-    for (const feature of fm.features) {
-// create a HTML element for each feature
-const el = document.createElement('div');
-el.className = 'fm';
- 
-// make a marker for each feature and add it to the map
-new mapboxgl.Marker(el)
-.setLngLat(feature.geometry.coordinates)
-.setPopup(
-new mapboxgl.Popup({ offset: 25 }) // add popups
-.setHTML(
-`<h3>${feature.properties.title}</h3><p>${feature.properties.description}</p>`
-)
-)
-.addTo(map);
-}
-  //centaurus
+      //centaurus
       const cent = {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "properties": {
-        "marker-color": "#7e7e7e",
-        "marker-size": "medium",
-        "marker-symbol": "",
-        "title": "The Centaurus Mall",
-        "description": "The Centaurus is a mixed use real estate development in the city of Islamabad, Pakistan. The project includes a 36-floor hotel, three 23-floor residential and office towers and a five-story shopping mall"
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          73.04967284202576,
-          33.70773166427151
-        ]
-      }
-    }
-  ]
-};
-    for (const feature of cent.features) {
-// create a HTML element for each feature
-const el = document.createElement('div');
-el.className = 'cent';
- 
-// make a marker for each feature and add it to the map
-new mapboxgl.Marker(el)
-.setLngLat(feature.geometry.coordinates)
-.setPopup(
-new mapboxgl.Popup({ offset: 25 }) // add popups
-.setHTML(
-`<h3>${feature.properties.title}</h3><p>${feature.properties.description}</p>`
-)
-)
-.addTo(map);
-}
-  //monument
-        const monu = {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "properties": {
-        "marker-color": "#7e7e7e",
-        "marker-size": "medium",
-        "marker-symbol": "",
-        "title": "Pakistan Monument",
-        "description": "The Pakistan Monument is a national monument and heritage museum located on the western Shakarparian Hills in Islamabad, Pakistan. The monument was constructed to symbolize the unity of the Pakistani people. It is dedicated to the people of Pakistan who sacrificed their \"today\" for a better \"tomorrow\"."
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          73.06846708059311,
-          33.693303034875846
-        ]
-      }
-    }
-  ]
-};
-    for (const feature of monu.features) {
-// create a HTML element for each feature
-const el = document.createElement('div');
-el.className = 'monu';
- 
-// make a marker for each feature and add it to the map
-new mapboxgl.Marker(el)
-.setLngLat(feature.geometry.coordinates)
-.setPopup(
-new mapboxgl.Popup({ offset: 25 }) // add popups
-.setHTML(
-`<h3>${feature.properties.title}</h3><p>${feature.properties.description}</p>`
-)
-)
-.addTo(map);
-}
-        const mquaid = {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "properties": {
-        "marker-color": "#7e7e7e",
-        "marker-size": "medium",
-        "marker-symbol": "",
-        "title": "Mazar e Quaid ",
-        "description": "Mazar-e-Quaid, also known as Jinnah Mausoleum or the National Mausoleum, is the final resting place of Muhammad Ali Jinnah, the founder of Pakistan. Designed in a 1960s modernist style, it was completed in 1971, and is an iconic symbol of Karachi as well as one of the most popular tourist sites in the city."
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          67.04102039337158,
-          24.875370033902772
-        ]
-      }
-    }
-  ]
-};
-    for (const feature of mquaid.features) {
-// create a HTML element for each feature
-const el = document.createElement('div');
-el.className = 'mquaid';
- 
-// make a marker for each feature and add it to the map
-new mapboxgl.Marker(el)
-.setLngLat(feature.geometry.coordinates)
-.setPopup(
-new mapboxgl.Popup({ offset: 25 }) // add popups
-.setHTML(
-`<h3>${feature.properties.title}</h3><p>${feature.properties.description}</p>`
-)
-)
-.addTo(map);
-}
-  //qila derawar
-         const der = {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "properties": {
-        "marker-color": "#7e7e7e",
-        "marker-size": "medium",
-        "marker-symbol": "",
-        "title": "Qila Derawar",
-        "description": "Derawar Fort (Urdu: قِلعہ دراوڑ), is a large square fortress in Ahmadpur East Tehsil, Punjab, Pakistan. Approximately 130 km south of the city of Bahawalpur, the forty bastions of Derawar are visible for many miles in the Cholistan Desert. The walls have a perimeter of 1500 metres and stand up to thirty metres high."
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          71.33662104606627,
-          28.768044696312952
-        ]
-      }
-    }
-  ]
-};
-    for (const feature of der.features) {
-// create a HTML element for each feature
-const el = document.createElement('div');
-el.className = 'derawar';
- 
-// make a marker for each feature and add it to the map
-new mapboxgl.Marker(el)
-.setLngLat(feature.geometry.coordinates)
-.setPopup(
-new mapboxgl.Popup({ offset: 25 }) // add popups
-.setHTML(
-`<h3>${feature.properties.title}</h3><p>${feature.properties.description}</p>`
-)
-)
-.addTo(map);
-}
-           const mpk = {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "properties": {
-        "marker-color": "#7e7e7e",
-        "marker-size": "medium",
-        "marker-symbol": "",
-        "title": "Minar e Pakistan",
-        "description": "Minar-e-Pakistan (Urdu: مینارِ پاکستان) is a national monument located in Lahore, Pakistan.[2] The tower was built between 1960 and 1968 on the site where the All-India Muslim League passed the Lahore Resolution (which was latter called Pakistan Resolution) on March 23, 1940 - the first official call for a separate and independent homeland for the Muslims of British India, as espoused by the two-nation theory."
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          74.30949568748474,
-          31.59248224267621
-        ]
-      }
-    }
-  ]
-};
-    for (const feature of mpk.features) {
-// create a HTML element for each feature
-const el = document.createElement('div');
-el.className = 'mpk';
- 
-// make a marker for each feature and add it to the map
-new mapboxgl.Marker(el)
-.setLngLat(feature.geometry.coordinates)
-.setPopup(
-new mapboxgl.Popup({ offset: 25 }) // add popups
-.setHTML(
-`<h3>${feature.properties.title}</h3><p>${feature.properties.description}</p>`
-)
-)
-.addTo(map);
-}
-  
-            const bm = {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "properties": {
-        "marker-color": "#7e7e7e",
-        "marker-size": "medium",
-        "marker-symbol": "",
-        "title": "Badshahi Mosque",
-        "description": "The Badshahi Mosque is a Mughal-era congregational mosque in Lahore, capital of the Pakistani province of Punjab, Pakistan. The mosque is located west of Lahore Fort along the outskirts of the Walled City of Lahore, and is widely considered to be one of Lahore's most iconic landmarks."
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          74.30988192558289,
-          31.58793102096808
-        ]
-      }
-    }
-  ]
-};
-    for (const feature of bm.features) {
-// create a HTML element for each feature
-const el = document.createElement('div');
-el.className = 'bm';
- 
-// make a marker for each feature and add it to the map
-new mapboxgl.Marker(el)
-.setLngLat(feature.geometry.coordinates)
-.setPopup(
-new mapboxgl.Popup({ offset: 25 }) // add popups
-.setHTML(
-`<h3>${feature.properties.title}</h3><p>${feature.properties.description}</p>`
-)
-)
-.addTo(map);
-}
-  //bab e khyber
-              const bkhy = {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "properties": {
-        "marker-color": "#7e7e7e",
-        "marker-size": "medium",
-        "marker-symbol": "",
-        "title": "Bab e Khyber",
-        "description": "The Bab-e-Khyber is a monument situated at the entrance of the Khyber Pass in the Khyber Pakhtunkhwa province of Pakistan. The gate is located immediately west of Peshawar, with the historic Jamrud Fort lying adjacent to it."
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          71.37998700141907,
-          34.002513466080124
-        ]
-      }
-    }
-  ]
-};
-    for (const feature of bkhy.features) {
-// create a HTML element for each feature
-const el = document.createElement('div');
-el.className = 'bkhy';
- 
-// make a marker for each feature and add it to the map
-new mapboxgl.Marker(el)
-.setLngLat(feature.geometry.coordinates)
-.setPopup(
-new mapboxgl.Popup({ offset: 25 }) // add popups
-.setHTML(
-`<h3>${feature.properties.title}</h3><p>${feature.properties.description}</p>`
-)
-)
-.addTo(map);
-}
-  // ziarat
-          const ziarat = {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "properties": {
-        "marker-color": "#7e7e7e",
-        "marker-size": "medium",
-        "marker-symbol": "",
-        "title": "Quaid e Azam Residency Ziarat",
-        "description": "Quaid-e-Azam Residency, also known as Ziarat Residency, is located in Ziarat, Balochistan, Pakistan. It is where Muhammad Ali Jinnah spent the last two months and ten days of his life, nursed by A. S. Nathaniel. It is the most famous landmark of the city, constructed in 1892 during the British Raj."
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          67.72602438926697,
-          30.378928645068324
-        ]
-      }
-    }
-  ]
-};
-    for (const feature of ziarat.features) {
-// create a HTML element for each feature
-const el = document.createElement('div');
-el.className = 'ziarat';
- 
-// make a marker for each feature and add it to the map
-new mapboxgl.Marker(el)
-.setLngLat(feature.geometry.coordinates)
-.setPopup(
-new mapboxgl.Popup({ offset: 25 }) // add popups
-.setHTML(
-`<h3>${feature.properties.title}</h3><p>${feature.properties.description}</p>`
-)
-)
-.addTo(map);
-}
-  
-// show location button  
-  map.addControl(
-new mapboxgl.GeolocateControl({
-positionOptions: {
-enableHighAccuracy: true
-},
-// When active the map will receive updates to the device's location as it changes.
-trackUserLocation: true,
-// Draw an arrow next to the location dot to indicate which direction the device is heading.
-showUserHeading: true
-})
-);
-  
-  
-</script>
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: {
+              "marker-color": "#7e7e7e",
+              "marker-size": "medium",
+              "marker-symbol": "",
+              title: "The Centaurus Mall",
+              description:
+                "The Centaurus is a mixed use real estate development in the city of Islamabad, Pakistan. The project includes a 36-floor hotel, three 23-floor residential and office towers and a five-story shopping mall",
+            },
+            geometry: {
+              type: "Point",
+              coordinates: [73.04967284202576, 33.70773166427151],
+            },
+          },
+        ],
+      };
+      for (const feature of cent.features) {
+        // create a HTML element for each feature
+        const el = document.createElement("div");
+        el.className = "cent";
 
-</body>
+        // make a marker for each feature and add it to the map
+        new mapboxgl.Marker(el)
+          .setLngLat(feature.geometry.coordinates)
+          .setPopup(
+            new mapboxgl.Popup({ offset: 25 }) // add popups
+              .setHTML(
+                `<h3>${feature.properties.title}</h3><p>${feature.properties.description}</p>`
+              )
+          )
+          .addTo(map);
+      }
+      //monument
+      const monu = {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: {
+              "marker-color": "#7e7e7e",
+              "marker-size": "medium",
+              "marker-symbol": "",
+              title: "Pakistan Monument",
+              description:
+                'The Pakistan Monument is a national monument and heritage museum located on the western Shakarparian Hills in Islamabad, Pakistan. The monument was constructed to symbolize the unity of the Pakistani people. It is dedicated to the people of Pakistan who sacrificed their "today" for a better "tomorrow".',
+            },
+            geometry: {
+              type: "Point",
+              coordinates: [73.06846708059311, 33.693303034875846],
+            },
+          },
+        ],
+      };
+      for (const feature of monu.features) {
+        // create a HTML element for each feature
+        const el = document.createElement("div");
+        el.className = "monu";
+
+        // make a marker for each feature and add it to the map
+        new mapboxgl.Marker(el)
+          .setLngLat(feature.geometry.coordinates)
+          .setPopup(
+            new mapboxgl.Popup({ offset: 25 }) // add popups
+              .setHTML(
+                `<h3>${feature.properties.title}</h3><p>${feature.properties.description}</p>`
+              )
+          )
+          .addTo(map);
+      }
+      const mquaid = {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: {
+              "marker-color": "#7e7e7e",
+              "marker-size": "medium",
+              "marker-symbol": "",
+              title: "Mazar e Quaid ",
+              description:
+                "Mazar-e-Quaid, also known as Jinnah Mausoleum or the National Mausoleum, is the final resting place of Muhammad Ali Jinnah, the founder of Pakistan. Designed in a 1960s modernist style, it was completed in 1971, and is an iconic symbol of Karachi as well as one of the most popular tourist sites in the city.",
+            },
+            geometry: {
+              type: "Point",
+              coordinates: [67.04102039337158, 24.875370033902772],
+            },
+          },
+        ],
+      };
+      for (const feature of mquaid.features) {
+        // create a HTML element for each feature
+        const el = document.createElement("div");
+        el.className = "mquaid";
+
+        // make a marker for each feature and add it to the map
+        new mapboxgl.Marker(el)
+          .setLngLat(feature.geometry.coordinates)
+          .setPopup(
+            new mapboxgl.Popup({ offset: 25 }) // add popups
+              .setHTML(
+                `<h3>${feature.properties.title}</h3><p>${feature.properties.description}</p>`
+              )
+          )
+          .addTo(map);
+      }
+      //qila derawar
+      const der = {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: {
+              "marker-color": "#7e7e7e",
+              "marker-size": "medium",
+              "marker-symbol": "",
+              title: "Qila Derawar",
+              description:
+                "Derawar Fort (Urdu: قِلعہ دراوڑ), is a large square fortress in Ahmadpur East Tehsil, Punjab, Pakistan. Approximately 130 km south of the city of Bahawalpur, the forty bastions of Derawar are visible for many miles in the Cholistan Desert. The walls have a perimeter of 1500 metres and stand up to thirty metres high.",
+            },
+            geometry: {
+              type: "Point",
+              coordinates: [71.33662104606627, 28.768044696312952],
+            },
+          },
+        ],
+      };
+      for (const feature of der.features) {
+        // create a HTML element for each feature
+        const el = document.createElement("div");
+        el.className = "derawar";
+
+        // make a marker for each feature and add it to the map
+        new mapboxgl.Marker(el)
+          .setLngLat(feature.geometry.coordinates)
+          .setPopup(
+            new mapboxgl.Popup({ offset: 25 }) // add popups
+              .setHTML(
+                `<h3>${feature.properties.title}</h3><p>${feature.properties.description}</p>`
+              )
+          )
+          .addTo(map);
+      }
+      const mpk = {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: {
+              "marker-color": "#7e7e7e",
+              "marker-size": "medium",
+              "marker-symbol": "",
+              title: "Minar e Pakistan",
+              description:
+                "Minar-e-Pakistan (Urdu: مینارِ پاکستان) is a national monument located in Lahore, Pakistan.[2] The tower was built between 1960 and 1968 on the site where the All-India Muslim League passed the Lahore Resolution (which was latter called Pakistan Resolution) on March 23, 1940 - the first official call for a separate and independent homeland for the Muslims of British India, as espoused by the two-nation theory.",
+            },
+            geometry: {
+              type: "Point",
+              coordinates: [74.30949568748474, 31.59248224267621],
+            },
+          },
+        ],
+      };
+      for (const feature of mpk.features) {
+        // create a HTML element for each feature
+        const el = document.createElement("div");
+        el.className = "mpk";
+
+        // make a marker for each feature and add it to the map
+        new mapboxgl.Marker(el)
+          .setLngLat(feature.geometry.coordinates)
+          .setPopup(
+            new mapboxgl.Popup({ offset: 25 }) // add popups
+              .setHTML(
+                `<h3>${feature.properties.title}</h3><p>${feature.properties.description}</p>`
+              )
+          )
+          .addTo(map);
+      }
+
+      const bm = {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: {
+              "marker-color": "#7e7e7e",
+              "marker-size": "medium",
+              "marker-symbol": "",
+              title: "Badshahi Mosque",
+              description:
+                "The Badshahi Mosque is a Mughal-era congregational mosque in Lahore, capital of the Pakistani province of Punjab, Pakistan. The mosque is located west of Lahore Fort along the outskirts of the Walled City of Lahore, and is widely considered to be one of Lahore's most iconic landmarks.",
+            },
+            geometry: {
+              type: "Point",
+              coordinates: [74.30988192558289, 31.58793102096808],
+            },
+          },
+        ],
+      };
+      for (const feature of bm.features) {
+        // create a HTML element for each feature
+        const el = document.createElement("div");
+        el.className = "bm";
+
+        // make a marker for each feature and add it to the map
+        new mapboxgl.Marker(el)
+          .setLngLat(feature.geometry.coordinates)
+          .setPopup(
+            new mapboxgl.Popup({ offset: 25 }) // add popups
+              .setHTML(
+                `<h3>${feature.properties.title}</h3><p>${feature.properties.description}</p>`
+              )
+          )
+          .addTo(map);
+      }
+      //bab e khyber
+      const bkhy = {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: {
+              "marker-color": "#7e7e7e",
+              "marker-size": "medium",
+              "marker-symbol": "",
+              title: "Bab e Khyber",
+              description:
+                "The Bab-e-Khyber is a monument situated at the entrance of the Khyber Pass in the Khyber Pakhtunkhwa province of Pakistan. The gate is located immediately west of Peshawar, with the historic Jamrud Fort lying adjacent to it.",
+            },
+            geometry: {
+              type: "Point",
+              coordinates: [71.37998700141907, 34.002513466080124],
+            },
+          },
+        ],
+      };
+      for (const feature of bkhy.features) {
+        // create a HTML element for each feature
+        const el = document.createElement("div");
+        el.className = "bkhy";
+
+        // make a marker for each feature and add it to the map
+        new mapboxgl.Marker(el)
+          .setLngLat(feature.geometry.coordinates)
+          .setPopup(
+            new mapboxgl.Popup({ offset: 25 }) // add popups
+              .setHTML(
+                `<h3>${feature.properties.title}</h3><p>${feature.properties.description}</p>`
+              )
+          )
+          .addTo(map);
+      }
+      // ziarat
+      const ziarat = {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: {
+              "marker-color": "#7e7e7e",
+              "marker-size": "medium",
+              "marker-symbol": "",
+              title: "Quaid e Azam Residency Ziarat",
+              description:
+                "Quaid-e-Azam Residency, also known as Ziarat Residency, is located in Ziarat, Balochistan, Pakistan. It is where Muhammad Ali Jinnah spent the last two months and ten days of his life, nursed by A. S. Nathaniel. It is the most famous landmark of the city, constructed in 1892 during the British Raj.",
+            },
+            geometry: {
+              type: "Point",
+              coordinates: [67.72602438926697, 30.378928645068324],
+            },
+          },
+        ],
+      };
+      for (const feature of ziarat.features) {
+        // create a HTML element for each feature
+        const el = document.createElement("div");
+        el.className = "ziarat";
+
+        // make a marker for each feature and add it to the map
+        new mapboxgl.Marker(el)
+          .setLngLat(feature.geometry.coordinates)
+          .setPopup(
+            new mapboxgl.Popup({ offset: 25 }) // add popups
+              .setHTML(
+                `<h3>${feature.properties.title}</h3><p>${feature.properties.description}</p>`
+              )
+          )
+          .addTo(map);
+      }
+
+      // show location button
+      map.addControl(
+        new mapboxgl.GeolocateControl({
+          positionOptions: {
+            enableHighAccuracy: true,
+          },
+          // When active the map will receive updates to the device's location as it changes.
+          trackUserLocation: true,
+          // Draw an arrow next to the location dot to indicate which direction the device is heading.
+          showUserHeading: true,
+        })
+      );
+    </script>
+  </body>
 </html>
