@@ -142,10 +142,13 @@ font-family: 'Open Sans', sans-serif;
         "pk.eyJ1IjoidXNtYW5iYWtodCIsImEiOiJja3Y3M2Joa3o3eG5rMm9waGdmdHh2OXV3In0.3lKkJWjChrwU4empcn0C7g";
       const map = new mapboxgl.Map({
         container: "map",
-        style: "mapbox://styles/mapbox/streets-v11",
+        style: "mapbox://styles/mapbox/light-v10",
         center: [70, 32.8],
         zoom: 5,
+        pitch: 45,
+bearing: -17.6,
       });
+      //switching layers
       const layerList = document.getElementById('menu');
 const inputs = layerList.getElementsByTagName('input');
  
@@ -226,6 +229,62 @@ map.setStyle('mapbox://styles/mapbox/' + layerId);
         }),
         "bottom-left"
       );
+      
+      // 3d buildings
+      map.on('load', () => {
+// Insert the layer beneath any symbol layer.
+const layers = map.getStyle().layers;
+const labelLayerId = layers.find(
+(layer) => layer.type === 'symbol' && layer.layout['text-field']
+).id;
+ 
+// The 'building' layer in the Mapbox Streets
+// vector tileset contains building height data
+// from OpenStreetMap.
+map.addLayer(
+{
+'id': 'add-3d-buildings',
+'source': 'composite',
+'source-layer': 'building',
+'filter': ['==', 'extrude', 'true'],
+'type': 'fill-extrusion',
+'minzoom': 15,
+'paint': {
+'fill-extrusion-color': '#aaa',
+ 
+// Use an 'interpolate' expression to
+// add a smooth transition effect to
+// the buildings as the user zooms in.
+'fill-extrusion-height': [
+'interpolate',
+['linear'],
+['zoom'],
+15,
+0,
+15.05,
+['get', 'height']
+],
+'fill-extrusion-base': [
+'interpolate',
+['linear'],
+['zoom'],
+15,
+0,
+15.05,
+['get', 'min_height']
+],
+'fill-extrusion-opacity': 0.6
+}
+},
+labelLayerId
+);
+});
+      
+      
+      
+      
+      
+      
       //show navigation button
       map.addControl(new mapboxgl.NavigationControl());
       
