@@ -23,7 +23,12 @@
         bottom: 0;
         width: 100%;
       }
-
+#menu {
+position: absolute;
+background: #efefef;
+padding: 10px;
+font-family: 'Open Sans', sans-serif;
+}
       .fm {
         background-image: url("https://cdn.glitch.me/c3a98e84-e24c-4c9e-9b24-a416d2847281/fmosque.png?v=1639764327762");
         background-size: cover;
@@ -114,6 +119,24 @@
     />
     <script></script>
     <div id="map"></div>
+    
+    
+    <div id="menu">
+<input id="satellite-v9" type="radio" name="rtoggle" value="satellite" checked="checked">
+<!-- See a list of Mapbox-hosted public styles at -->
+<!-- https://docs.mapbox.com/api/maps/styles/#mapbox-styles -->
+<label for="satellite-v9">satellite</label>
+<input id="light-v10" type="radio" name="rtoggle" value="light">
+<label for="light-v10">light</label>
+<input id="dark-v10" type="radio" name="rtoggle" value="dark">
+<label for="dark-v10">dark</label>
+<input id="streets-v11" type="radio" name="rtoggle" value="streets">
+<label for="streets-v11">streets</label>
+<input id="outdoors-v11" type="radio" name="rtoggle" value="outdoors">
+<label for="outdoors-v11">outdoors</label>
+</div>
+    
+    
     <script>
       mapboxgl.accessToken =
         "pk.eyJ1IjoidXNtYW5iYWtodCIsImEiOiJja3Y3M2Joa3o3eG5rMm9waGdmdHh2OXV3In0.3lKkJWjChrwU4empcn0C7g";
@@ -123,6 +146,15 @@
         center: [70, 32.8],
         zoom: 5,
       });
+      const layerList = document.getElementById('menu');
+const inputs = layerList.getElementsByTagName('input');
+ 
+for (const input of inputs) {
+input.onclick = (layer) => {
+const layerId = layer.target.id;
+map.setStyle('mapbox://styles/mapbox/' + layerId);
+};
+}
 
       /* Given a query in the form "lng, lat" or "lat, lng"
        * returns the matching geographic coordinate(s)
@@ -192,7 +224,7 @@
         new MapboxDirections({
           accessToken: mapboxgl.accessToken,
         }),
-        "top-left"
+        "bottom-left"
       );
       //show navigation button
       map.addControl(new mapboxgl.NavigationControl());
